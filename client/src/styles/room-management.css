@@ -1,0 +1,734 @@
+
+/* =========================================
+   Room Management - Dashboard
+========================================= */
+
+.quick-action-button {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.quick-action-button:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-accent);
+}
+
+.quick-action-button:focus-visible,
+.room-modal button:focus-visible,
+.room-modal input:focus-visible,
+.room-modal textarea:focus-visible,
+.room-modal select:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 3px;
+}
+
+.room-section-count {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.rooms-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.room-card {
+  min-width: 0;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: border-color 0.2s ease, background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.room-card:hover {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+.room-card-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border-radius: var(--radius-md);
+}
+
+.room-card-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.room-card-info h3 {
+  overflow: hidden;
+  margin-bottom: 5px;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-card-info p {
+  overflow: hidden;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.room-language-tag,
+.room-role-tag {
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.room-language-tag {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+}
+
+.room-role-tag {
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+}
+
+.room-card-arrow {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.rooms-feedback {
+  padding: 18px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+}
+
+.rooms-feedback.error {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.rooms-feedback button {
+  margin-left: 8px;
+  padding: 0;
+  color: var(--color-accent-light);
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* =========================================
+   Room Modals
+========================================= */
+
+.room-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+.room-modal {
+  position: relative;
+  width: min(100%, 470px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: 32px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  animation: room-modal-enter 0.2s ease-out;
+}
+
+@keyframes room-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.room-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.room-modal-close:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-light);
+}
+
+.room-modal-icon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border-radius: var(--radius-lg);
+}
+
+.room-modal-icon.success-icon {
+  color: var(--color-success);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.room-modal-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-accent-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.room-modal h2 {
+  margin-bottom: 8px;
+  font-size: 1.65rem;
+  letter-spacing: -0.5px;
+}
+
+.room-modal-description,
+.room-success-content > p {
+  margin-bottom: 24px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.room-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.room-modal-form label {
+  margin-top: 8px;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.room-modal-form label span {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.room-modal-form input,
+.room-modal-form textarea,
+.room-modal-form select {
+  width: 100%;
+  padding: 12px 13px;
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  font: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease;
+}
+
+.room-modal-form input:focus,
+.room-modal-form textarea:focus,
+.room-modal-form select:focus {
+  border-color: var(--color-accent);
+}
+
+.room-modal-form textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+
+.room-modal-form select {
+  cursor: pointer;
+}
+
+.room-form-error {
+  margin: 5px 0;
+  color: #fca5a5;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.room-primary-button,
+.room-secondary-button {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.room-primary-button {
+  margin-top: 12px;
+  color: white;
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+}
+
+.room-primary-button:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.room-primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.room-secondary-button {
+  margin-top: 9px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.room-secondary-button:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+}
+
+.room-success-content > p strong {
+  color: var(--color-text-primary);
+}
+
+.invite-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  background: var(--color-bg-primary);
+  border: 1px dashed var(--color-border-light);
+  border-radius: var(--radius-md);
+}
+
+.invite-code-box > span {
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+.invite-code-box button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invite-code-box button:hover {
+  background: rgba(139, 92, 246, 0.2);
+}
+
+@media (max-width: 700px) {
+  .rooms-list {
+    grid-template-columns: 1fr;
+  }
+
+  .room-modal {
+    padding: 26px 22px;
+  }
+}
+
+@media (max-width: 420px) {
+  .room-modal-backdrop {
+    padding: 12px;
+  }
+
+  .room-modal {
+    padding: 24px 18px;
+  }
+
+  .invite-code-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* =========================================
+   Refined Room Cards
+========================================= */
+
+.rooms-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Main card */
+
+.room-card.room-card-managed {
+  min-width: 0;
+  min-height: 190px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  background: #171620;
+  border: 1px solid #2c293a;
+  border-radius: 15px;
+  cursor: default;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.room-card.room-card-managed:hover {
+  background: #1b1926;
+  border-color: rgba(167, 139, 250, 0.45);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+/* Clickable room information */
+
+.room-card-open {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 24px;
+  align-items: start;
+  gap: 14px;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.room-card-open:hover {
+  background: transparent;
+}
+
+.room-card-open:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+
+/* Room icon */
+
+.room-card-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #c4a7ff;
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.12);
+  border-radius: 12px;
+}
+
+.archived-icon {
+  color: #a9a0ba;
+  background: rgba(148, 139, 165, 0.12);
+  border-color: rgba(148, 139, 165, 0.12);
+}
+
+/* Room details */
+
+.room-card-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+
+.room-card-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  margin-bottom: 6px;
+  color: #f3f0fa;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-card-description {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #928da1;
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Metadata */
+
+.room-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.room-language-tag,
+.room-role-tag,
+.room-status-tag {
+  min-height: 23px;
+  padding: 4px 9px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.room-language-tag {
+  color: #c7c1d5;
+  background: #292634;
+}
+
+.room-role-tag {
+  color: #c4a7ff;
+  background: rgba(139, 92, 246, 0.14);
+  text-transform: capitalize;
+}
+
+.room-status-tag.active {
+  color: #86d9a5;
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.room-status-tag.archived {
+  color: #c2b5dc;
+  background: rgba(148, 130, 180, 0.13);
+}
+
+/* Arrow */
+
+.room-card-arrow {
+  margin-top: 13px;
+  color: #777184;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.room-card-managed:hover .room-card-arrow {
+  color: #b99aff;
+  transform: translate(2px, -2px);
+}
+
+/* Card action footer */
+
+.room-management-actions {
+  min-height: 38px;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.room-management-actions button {
+  min-height: 30px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #bcb5ca;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.room-management-actions button:hover:not(:disabled) {
+  color: #d6c4ff;
+  background: rgba(139, 92, 246, 0.11);
+  border-color: rgba(139, 92, 246, 0.18);
+}
+
+.room-management-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.room-management-actions button.danger-action {
+  color: #d99595;
+}
+
+.room-management-actions button.danger-action:hover:not(:disabled) {
+  color: #ffaaaa;
+  background: rgba(239, 68, 68, 0.09);
+  border-color: rgba(239, 68, 68, 0.17);
+}
+
+/* Archived cards */
+
+.archived-room-card {
+  background: #15141c !important;
+  border-color: #302b3b !important;
+}
+
+.archived-room-card .room-card-title {
+  color: #d2ccdc;
+}
+
+/* Room section headings */
+
+.room-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 27px 0 15px;
+}
+
+.room-group-heading h3 {
+  color: #eeeaf5;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.room-group-heading > span {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #c4a7ff;
+  background: rgba(139, 92, 246, 0.13);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.archived-group-heading {
+  margin-top: 38px;
+}
+
+/* Empty archived state */
+
+.archived-empty-state {
+  min-height: 90px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  color: #888294;
+  background: rgba(23, 22, 32, 0.65);
+  border: 1px dashed #353040;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .rooms-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .room-card.room-card-managed {
+    padding: 16px;
+  }
+
+  .room-card-open {
+    grid-template-columns: 42px minmax(0, 1fr) 20px;
+    gap: 11px;
+  }
+
+  .room-card-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .room-management-actions {
+    justify-content: flex-start;
+  }
+}

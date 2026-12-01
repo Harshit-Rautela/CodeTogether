@@ -1,0 +1,2257 @@
+/* =========================================
+   CodeTogether - Coding Workspace
+========================================= */
+
+.workspace-layout {
+  width: 100%;
+  height: 100vh;
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+/* Header */
+
+.workspace-header {
+  height: 64px;
+  min-height: 64px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.workspace-header-left,
+.workspace-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.workspace-back-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.workspace-back-icon:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border);
+}
+
+.workspace-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.workspace-brand-icon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  border-radius: 8px;
+}
+
+.workspace-header-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--color-border);
+}
+
+.workspace-room-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.workspace-room-title strong {
+  overflow: hidden;
+  max-width: 250px;
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-room-title span {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+}
+
+.workspace-invite-button,
+.workspace-dashboard-button {
+  min-height: 35px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.workspace-invite-button {
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+}
+
+.workspace-invite-button:hover {
+  background: rgba(139, 92, 246, 0.2);
+}
+
+.workspace-dashboard-button {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+}
+
+.workspace-dashboard-button:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-light);
+}
+
+/* Main workspace */
+
+.workspace-body {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 360px;
+}
+
+/* Shared side panels */
+
+.workspace-explorer,
+.workspace-participants {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-secondary);
+  overflow-y: auto;
+}
+
+.workspace-explorer {
+  border-right: 1px solid var(--color-border);
+}
+
+.workspace-participants {
+  border-left: 1px solid var(--color-border);
+}
+
+.workspace-panel-heading {
+  height: 47px;
+  min-height: 47px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.workspace-panel-heading svg {
+  color: var(--color-text-muted);
+}
+
+.workspace-project-name {
+  padding: 13px 15px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.workspace-project-name svg {
+  color: var(--color-accent-light);
+}
+
+.workspace-file {
+  width: 100%;
+  padding: 9px 15px 9px 30px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-file:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.workspace-file.active {
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+}
+
+.workspace-explorer-note {
+  margin: auto 14px 18px;
+  padding: 13px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.workspace-explorer-note p {
+  margin-bottom: 5px;
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.workspace-explorer-note span {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+/* Editor */
+
+.workspace-editor {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1e1e1e;
+}
+
+.workspace-editor-tabs {
+  height: 42px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.workspace-editor-tab {
+  height: 100%;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border-top: 2px solid var(--color-accent);
+  font-size: 0.78rem;
+}
+
+.workspace-unsaved-indicator {
+  width: 7px;
+  height: 7px;
+  margin-left: 3px;
+  background: var(--color-warning);
+  border-radius: 50%;
+}
+
+.workspace-editor-status {
+  padding: 0 15px;
+  display: flex;
+  gap: 15px;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.workspace-monaco-container {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.editor-loading {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  background: #1e1e1e;
+  font-size: 0.85rem;
+}
+
+/* Bottom panel */
+
+.workspace-bottom-panel {
+  height: 155px;
+  min-height: 155px;
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border);
+}
+
+.workspace-bottom-tabs {
+  height: 39px;
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.workspace-bottom-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.workspace-bottom-tabs button.active {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+.workspace-bottom-content {
+  min-height: 0;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.workspace-bottom-content svg {
+  color: var(--color-accent-light);
+}
+
+/* Participants */
+
+.participants-section-heading {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.participants-section-heading svg {
+  color: var(--color-accent-light);
+}
+
+.participants-empty {
+  margin: 15px 13px;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.participants-empty-icon {
+  width: 43px;
+  height: 43px;
+  margin-bottom: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border-radius: var(--radius-md);
+}
+
+.participants-empty h3 {
+  margin-bottom: 7px;
+  font-size: 0.82rem;
+}
+
+.participants-empty p {
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.workspace-room-info {
+  margin-top: auto;
+  padding: 17px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  border-top: 1px solid var(--color-border);
+}
+
+.workspace-room-info>span {
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.workspace-room-info div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.workspace-room-info small {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.workspace-room-info strong {
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.workspace-room-info .workspace-role {
+  color: var(--color-accent-light);
+  text-transform: capitalize;
+}
+
+/* Status bar */
+
+.workspace-statusbar {
+  height: 25px;
+  min-height: 25px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: white;
+  background: #6d3acb;
+  font-size: 0.68rem;
+}
+
+.workspace-statusbar>div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.workspace-status-dot {
+  width: 7px;
+  height: 7px;
+  background: #86efac;
+  border-radius: 50%;
+}
+
+/* Loading and error states */
+
+.workspace-state {
+  min-height: 100vh;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-primary);
+  text-align: center;
+}
+
+.workspace-state-content {
+  width: min(100%, 390px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.workspace-loader {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 20px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: workspace-spin 0.8s linear infinite;
+}
+
+@keyframes workspace-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.workspace-state-content h2 {
+  margin-bottom: 8px;
+  font-size: 1.3rem;
+}
+
+.workspace-state-content p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.workspace-state-icon {
+  width: 55px;
+  height: 55px;
+  margin-bottom: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border-radius: var(--radius-lg);
+}
+
+.workspace-back-button {
+  margin-top: 22px;
+  padding: 11px 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-back-button:hover {
+  background: var(--color-accent-hover);
+}
+
+/* Responsive layout */
+
+/* Responsive layout */
+
+@media (max-width: 1200px) {
+  .workspace-body {
+    grid-template-columns: 200px minmax(0, 1fr) 320px;
+  }
+}
+
+@media (max-width: 950px) {
+  .workspace-body {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .workspace-participants {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .workspace-header {
+    height: 58px;
+    min-height: 58px;
+    padding: 0 10px;
+  }
+
+  .workspace-header-left,
+  .workspace-header-right {
+    gap: 8px;
+  }
+
+  .workspace-brand > span:last-child {
+    display: none;
+  }
+
+  .workspace-header-divider {
+    display: none;
+  }
+
+  .workspace-room-title strong {
+    max-width: 120px;
+  }
+
+  .workspace-dashboard-button {
+    display: none;
+  }
+
+  .workspace-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-explorer {
+    display: none;
+  }
+
+  .workspace-bottom-panel {
+    height: 120px;
+    min-height: 120px;
+  }
+
+  .workspace-statusbar {
+    font-size: 0.62rem;
+  }
+
+  .workspace-statusbar > div {
+    gap: 7px;
+  }
+}
+
+@media (max-width: 380px) {
+  .workspace-room-title {
+    max-width: 100px;
+  }
+
+  .workspace-room-title strong {
+    max-width: 100px;
+  }
+
+  .workspace-invite-button {
+    padding: 0 9px;
+  }
+}
+
+/* =========================================
+   File Management
+========================================= */
+
+.workspace-explorer-add {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.workspace-explorer-add:hover {
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+}
+
+.workspace-file-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-file-row {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+.workspace-file-row:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.workspace-file-row.active {
+  background: var(--color-accent-muted);
+}
+
+.workspace-file-row .workspace-file {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 8px 9px 30px;
+  background: transparent;
+}
+
+.workspace-file-row.active .workspace-file {
+  color: var(--color-accent-light);
+}
+
+.workspace-file-name {
+  min-width: 0;
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-file-dirty {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: var(--color-warning);
+  border-radius: 50%;
+}
+
+.workspace-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 7px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.workspace-file-row:hover .workspace-file-actions,
+.workspace-file-row.active .workspace-file-actions,
+.workspace-file-actions:focus-within {
+  opacity: 1;
+}
+
+.workspace-file-actions button {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.workspace-file-actions button:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+}
+
+.workspace-file-actions button:last-child:hover {
+  color: var(--color-danger);
+}
+
+.workspace-file-feedback {
+  margin: 12px;
+  padding: 10px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-md);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+/* =========================================
+   File Modal
+========================================= */
+
+.workspace-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.workspace-file-modal {
+  width: min(100%, 430px);
+  padding: 22px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  animation: workspace-modal-appear 0.18s ease-out;
+}
+
+@keyframes workspace-modal-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.workspace-file-modal-header {
+  margin-bottom: 25px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.workspace-file-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.workspace-file-modal-title>span {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border-radius: var(--radius-md);
+}
+
+.workspace-file-modal-title h2 {
+  margin-bottom: 3px;
+  font-size: 1rem;
+}
+
+.workspace-file-modal-title p {
+  font-size: 0.76rem;
+}
+
+.workspace-modal-close {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.workspace-modal-close:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+}
+
+.workspace-file-modal form {
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-file-modal label {
+  margin-bottom: 8px;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.workspace-file-modal input {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+}
+
+.workspace-file-modal input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+.workspace-file-modal input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.workspace-file-extension-hint {
+  margin-top: 9px;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.workspace-modal-error {
+  margin-top: 10px;
+  color: #fca5a5;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.workspace-file-modal-actions {
+  margin-top: 25px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.workspace-modal-cancel,
+.workspace-modal-submit {
+  min-height: 37px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.workspace-modal-cancel {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+}
+
+.workspace-modal-cancel:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-light);
+}
+
+.workspace-modal-submit {
+  color: white;
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+}
+
+.workspace-modal-submit:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+@media (max-width: 650px) {
+  .workspace-file-actions {
+    opacity: 1;
+  }
+
+  .workspace-file-modal {
+    padding: 18px;
+  }
+}
+
+/* =========================================
+   Persistent Save Status
+========================================= */
+
+.workspace-save-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+}
+
+.workspace-save-status>svg {
+  flex-shrink: 0;
+}
+
+.workspace-save-status>span {
+  white-space: nowrap;
+}
+
+.workspace-manual-save {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.workspace-manual-save:hover {
+  color: var(--color-accent-light);
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+}
+
+.save-spinner {
+  animation: save-spin 1s linear infinite;
+}
+
+@keyframes save-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .workspace-save-status {
+    gap: 5px;
+  }
+
+  .workspace-manual-save {
+    padding: 4px 6px;
+  }
+}
+
+/* =========================================
+   Archived Room State
+========================================= */
+
+.workspace-archived-banner {
+  min-height: 62px;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: #ddd6fe;
+  background: rgba(109, 58, 203, 0.13);
+  border-bottom: 1px solid rgba(167, 139, 250, 0.25);
+}
+
+.workspace-archived-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.workspace-archived-message>svg {
+  flex-shrink: 0;
+  color: #c4b5fd;
+}
+
+.workspace-archived-message div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.workspace-archived-message strong {
+  font-size: 12px;
+}
+
+.workspace-archived-message span,
+.workspace-archived-owner-note {
+  color: #b8accf;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Restore button */
+
+.workspace-restore-button {
+  min-height: 35px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: var(--radius-md);
+  color: #e9ddff;
+  background: rgba(139, 92, 246, 0.18);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.workspace-restore-button:hover:not(:disabled) {
+  background: rgba(139, 92, 246, 0.3);
+}
+
+.workspace-restore-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Lifecycle error */
+
+.workspace-lifecycle-error {
+  padding: 8px 20px;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.2);
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .workspace-archived-banner {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 11px 13px;
+  }
+
+  .workspace-archived-owner-note {
+    padding-left: 31px;
+  }
+}
+
+/* Persisted contribution highlighting */
+
+.participant-selection-info {
+  margin: 12px 12px 16px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.participant-selection-info p {
+  margin: 0;
+}
+
+.participant-selection-info strong {
+  color: var(--color-text-primary);
+}
+
+.participant-selection-info .contribution-error {
+  color: #fb7185;
+}
+
+.participant-card.selected {
+  border-color: var(--participant-color, #a78bfa);
+  background: color-mix(in srgb,
+      var(--participant-color, #a78bfa) 10%,
+      transparent);
+}
+
+/* =========================================
+   Participant list - layout fix
+========================================= */
+
+.participants-list {
+  width: 100%;
+  padding: 5px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.participant-card {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.participant-card:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.participant-card.selected {
+  background: color-mix(in srgb,
+      var(--participant-color) 10%,
+      var(--color-bg-tertiary));
+
+  border-color: color-mix(in srgb,
+      var(--participant-color) 45%,
+      transparent);
+}
+
+.participant-avatar {
+  position: relative;
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  color: #fff;
+  background: var(--participant-color);
+  border-radius: 50%;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.participant-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.participant-online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+
+  width: 10px;
+  height: 10px;
+
+  background: #34d399;
+  border: 2px solid var(--color-bg-secondary);
+  border-radius: 50%;
+}
+
+.participant-card-info {
+  min-width: 0;
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.participant-card-info strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.participant-card-info small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.67rem;
+}
+
+.participant-card-badges {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.participant-owner-badge {
+  padding: 4px 6px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.17);
+  border-radius: 5px;
+
+  font-size: 0.59rem;
+  font-weight: 700;
+}
+
+.participant-you {
+  padding: 2px 5px;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border-radius: 4px;
+  font-size: 0.59rem;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   Workspace Chat
+========================================= */
+
+.workspace-participants {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-sidebar-tabs {
+  min-height: 43px;
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.workspace-sidebar-tabs button {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.workspace-sidebar-tabs button:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+}
+
+.workspace-sidebar-tabs button.active {
+  color: var(--color-accent-light);
+  border-bottom-color: var(--color-accent);
+}
+
+.sidebar-tab-count {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  border-radius: 20px;
+  font-size: 0.63rem;
+  font-weight: 600;
+}
+
+/* Chat layout */
+
+.workspace-chat {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.workspace-chat-status {
+  min-height: 35px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.68rem;
+}
+
+.workspace-chat-status>svg {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.chat-connection-indicator {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: #f59e0b;
+  border-radius: 50%;
+}
+
+.chat-connection-indicator.connected {
+  background: #34d399;
+  box-shadow: 0 0 7px rgba(52, 211, 153, 0.35);
+}
+
+/* Message list */
+
+.workspace-chat-messages {
+  min-height: 0;
+  flex: 1;
+  padding: 13px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-light) transparent;
+}
+
+.chat-state {
+  min-height: 150px;
+  margin: auto 0;
+  padding: 20px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.chat-state>svg {
+  color: var(--color-accent-light);
+}
+
+.chat-state strong {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+
+.chat-state p {
+  max-width: 190px;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.chat-spinner {
+  animation: chat-spin 1s linear infinite;
+}
+
+@keyframes chat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Individual messages */
+
+.chat-message {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.chat-message-avatar {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.chat-message-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-message-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.chat-message-meta {
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chat-message-meta strong {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+.chat-message-meta time {
+  color: var(--color-text-muted);
+  font-size: 0.61rem;
+}
+
+.chat-you-label {
+  margin-left: 5px;
+  color: var(--color-accent-light);
+  font-size: 0.61rem;
+  font-weight: 500;
+}
+
+.chat-message-content {
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 10px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: 3px 10px 10px 10px;
+  font-size: 0.73rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-message.own-message .chat-message-content {
+  color: var(--color-text-primary);
+  background: var(--color-accent-muted);
+  border-color: rgba(139, 92, 246, 0.2);
+}
+
+/* Chat errors */
+
+.chat-error {
+  margin: 0 9px 8px;
+  padding: 8px 9px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-md);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.chat-error button {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #fca5a5;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Message composer */
+
+.workspace-chat-composer {
+  padding: 10px;
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+}
+
+.workspace-chat-composer textarea {
+  width: 100%;
+  min-height: 55px;
+  max-height: 115px;
+  padding: 9px 10px;
+  resize: vertical;
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  font: inherit;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.workspace-chat-composer textarea:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
+}
+
+.workspace-chat-composer textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.workspace-chat-composer textarea:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.chat-composer-footer {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-composer-footer>span {
+  color: var(--color-text-muted);
+  font-size: 0.62rem;
+}
+
+.chat-composer-footer small {
+  font-size: inherit;
+}
+
+.chat-composer-footer button {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.chat-composer-footer button:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+
+.chat-composer-footer button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Archived room */
+
+.chat-archived-notice {
+  padding: 13px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-text-muted);
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.69rem;
+  line-height: 1.5;
+}
+
+.chat-archived-notice svg {
+  flex-shrink: 0;
+  color: var(--color-accent-light);
+}
+
+
+/* =========================================
+   CodeTogether - Chat UI Enhancement
+   Append at the end of workspace.css
+========================================= */
+
+/* Main collaboration panel */
+.workspace-participants {
+  background: var(--color-bg-secondary);
+}
+
+/* =========================================
+   1. Sidebar Tabs
+========================================= */
+
+.workspace-sidebar-tabs {
+  min-height: 48px;
+  padding: 0 8px;
+  gap: 6px;
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.workspace-sidebar-tabs button {
+  min-height: 48px;
+  padding: 0 12px;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.workspace-sidebar-tabs button:hover {
+  color: var(--color-text-primary);
+  background: rgba(139, 92, 246, 0.06);
+}
+
+.workspace-sidebar-tabs button.active {
+  color: var(--color-accent-light);
+  background: rgba(139, 92, 246, 0.07);
+  border-bottom-color: var(--color-accent);
+}
+
+.sidebar-tab-count {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  font-size: 0.66rem;
+  border-radius: 6px;
+}
+
+/* =========================================
+   2. Connection Status
+========================================= */
+
+.workspace-chat-status {
+  min-height: 39px;
+  padding: 0 15px;
+  gap: 9px;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.015);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-connection-indicator {
+  width: 8px;
+  height: 8px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.09);
+}
+
+.chat-connection-indicator.connected {
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.09);
+}
+
+/* =========================================
+   3. Message List
+========================================= */
+
+.workspace-chat-messages {
+  padding: 18px 15px;
+  gap: 20px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-light) transparent;
+}
+
+.workspace-chat-messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.workspace-chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.workspace-chat-messages::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 10px;
+}
+
+.workspace-chat-messages::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* =========================================
+   4. Individual Messages
+========================================= */
+
+.chat-message {
+  gap: 10px;
+  align-items: flex-start;
+  animation: chat-message-appear 0.2s ease-out;
+}
+
+@keyframes chat-message-appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-message-avatar {
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.chat-message-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.chat-message-meta {
+  margin-bottom: 7px;
+  gap: 7px;
+}
+
+.chat-message-meta strong {
+  font-size: 0.77rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.chat-message-meta time {
+  margin-left: auto;
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+.chat-you-label {
+  padding: 2px 6px;
+  margin-left: 2px;
+  background: var(--color-accent-muted);
+  border-radius: 4px;
+  font-size: 0.6rem;
+}
+
+/* Message bubbles */
+
+.chat-message-content {
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 13px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: 3px 12px 12px 12px;
+  font-size: 0.79rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.chat-message.own-message .chat-message-content {
+  color: var(--color-text-primary);
+  background: rgba(139, 92, 246, 0.13);
+  border-color: rgba(139, 92, 246, 0.24);
+  border-radius: 12px 3px 12px 12px;
+}
+
+/* =========================================
+   5. Loading and Empty States
+========================================= */
+
+.chat-state {
+  min-height: 180px;
+  padding: 24px 16px;
+  gap: 12px;
+}
+
+.chat-state > svg {
+  width: 28px;
+  height: 28px;
+  opacity: 0.85;
+}
+
+.chat-state strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chat-state p {
+  max-width: 230px;
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+/* =========================================
+   6. Chat Error Message
+========================================= */
+
+.chat-error {
+  margin: 0 13px 10px;
+  padding: 10px 12px;
+  gap: 10px;
+  border-radius: 9px;
+  font-size: 0.73rem;
+}
+
+/* =========================================
+   7. Message Composer
+========================================= */
+
+.workspace-chat-composer {
+  padding: 14px;
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+}
+
+.workspace-chat-composer textarea {
+  min-height: 68px;
+  max-height: 140px;
+  padding: 12px 13px;
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 0.79rem;
+  line-height: 1.6;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.workspace-chat-composer textarea:hover:not(:disabled) {
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+.workspace-chat-composer textarea:focus {
+  border-color: var(--color-accent);
+  background: var(--color-bg-primary);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+.chat-composer-footer {
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.chat-composer-footer > span {
+  font-size: 0.67rem;
+  line-height: 1.5;
+}
+
+.chat-composer-footer button {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(109, 58, 203, 0.2);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.chat-composer-footer button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(109, 58, 203, 0.3);
+}
+
+.chat-composer-footer button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* =========================================
+   8. Archived Chat Notice
+========================================= */
+
+.chat-archived-notice {
+  padding: 15px;
+  gap: 10px;
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+/* =========================================
+   9. Participants Tab Refinement
+========================================= */
+
+.participants-list {
+  padding: 10px 12px;
+  gap: 9px;
+}
+
+.participant-card {
+  padding: 12px;
+  gap: 12px;
+  border-radius: 9px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.participant-card:hover {
+  background: rgba(139, 92, 246, 0.07);
+}
+
+.participant-avatar {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  font-size: 0.76rem;
+}
+
+/* =========================================
+   10. Responsive Chat Adjustments
+========================================= */
+
+@media (max-width: 1200px) {
+  .workspace-chat-messages {
+    padding: 15px 12px;
+  }
+
+  .workspace-chat-composer {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 650px) {
+  .workspace-sidebar-tabs button {
+    font-size: 0.74rem;
+  }
+
+  .workspace-chat-messages {
+    padding: 12px;
+    gap: 16px;
+  }
+
+  .chat-message-avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .chat-message-content {
+    font-size: 0.77rem;
+  }
+
+  .workspace-chat-composer {
+    padding: 10px;
+  }
+}
+
+
+/* =========================================
+   JavaScript Runner - Output Panel
+========================================= */
+
+.workspace-bottom-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.workspace-bottom-tabs {
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.workspace-output-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workspace-output-actions button {
+  min-height: 26px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.workspace-output-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.workspace-run-button {
+  color: white !important;
+  background: #238636 !important;
+  border-color: #238636 !important;
+}
+
+.workspace-run-button:hover:not(:disabled) {
+  background: #2ea043 !important;
+}
+
+.workspace-stop-button {
+  color: #fca5a5 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+  border-color: rgba(239, 68, 68, 0.25) !important;
+}
+
+.workspace-stop-button:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.16) !important;
+}
+
+.workspace-clear-button {
+  color: var(--color-text-secondary) !important;
+  background: var(--color-bg-tertiary) !important;
+}
+
+.workspace-clear-button:hover:not(:disabled) {
+  color: var(--color-text-primary) !important;
+}
+
+.workspace-bottom-content {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  display: block;
+}
+
+.workspace-terminal-placeholder {
+  height: 100%;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.workspace-output-panel {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--color-bg-primary);
+}
+
+.workspace-output-empty {
+  min-height: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.workspace-output-empty svg {
+  color: var(--color-accent-light);
+}
+
+.workspace-output-empty p {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.workspace-output-empty span {
+  font-size: 0.7rem;
+}
+
+.workspace-output-list {
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.workspace-output-entry {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.workspace-output-level {
+  width: 48px;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.workspace-output-entry pre {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.workspace-output-entry.warn pre {
+  color: #fbbf24;
+}
+
+.workspace-output-entry.error pre {
+  color: #fca5a5;
+}
+
+.workspace-output-entry.result pre {
+  color: #86efac;
+}
+
+.workspace-output-entry.info pre {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 650px) {
+  .workspace-output-actions {
+    gap: 4px;
+  }
+
+  .workspace-output-actions button {
+    padding: 0 6px;
+    font-size: 0.65rem;
+  }
+
+  .workspace-output-level {
+    width: 40px;
+  }
+}
+
+/* Python standard input */
+.workspace-stdin {
+  padding: 12px 16px;
+  border-bottom: 1px solid #2d2d3a;
+  background: #171720;
+}
+
+.workspace-stdin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+}
+
+.workspace-stdin-header > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.workspace-stdin-header strong {
+  color: #e4e4ed;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.workspace-stdin-header span {
+  color: #85859a;
+  font-size: 11px;
+}
+
+.workspace-stdin-header button {
+  border: none;
+  background: transparent;
+  color: #a78bfa;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.workspace-stdin-header button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.workspace-stdin textarea {
+  display: block;
+  width: 100%;
+  min-height: 65px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid #343445;
+  border-radius: 6px;
+  outline: none;
+  background: #101018;
+  color: #e4e4ed;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.workspace-stdin textarea:focus {
+  border-color: #8b5cf6;
+}
+
+.workspace-stdin textarea::placeholder {
+  color: #66667a;
+}
