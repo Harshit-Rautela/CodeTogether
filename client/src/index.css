@@ -1,4 +1,3 @@
-
 /* =========================================
    CodeTogether - Global Design System
 ========================================= */
@@ -15,6 +14,28 @@
   --color-accent-hover: #7c3aed;
   --color-accent-light: #a78bfa;
   --color-accent-muted: rgba(139, 92, 246, 0.12);
+
+  /* Accent RGB values for transparent backgrounds */
+  --color-accent-rgb: 139, 92, 246;
+
+  /* Surface variations */
+  --color-bg-sidebar: #111119;
+  --color-bg-hover: #252535;
+
+  /* Workspace editor surface */
+  --color-editor-bg: #1e1e1e;
+
+  /* Welcome section */
+  /* Welcome section */
+  --color-welcome-start: color-mix(in srgb,
+      var(--color-accent) 12%,
+      var(--color-bg-secondary));
+
+  --color-welcome-end: color-mix(in srgb,
+      var(--color-accent) 5%,
+      var(--color-bg-primary));
+
+  --color-welcome-glow: rgba(var(--color-accent-rgb), 0.18);
 
   /* Text */
   --color-text-primary: #f4f4f8;
@@ -57,6 +78,102 @@
 
   color-scheme: dark;
 }
+
+
+/* =========================================
+   Theme: Light
+========================================= */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg-primary: #f5f5fa;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: #ededf5;
+  --color-bg-elevated: #ffffff;
+
+  --color-text-primary: #242333;
+  --color-text-secondary: #5e5d70;
+  --color-text-muted: #858497;
+
+  --color-border: #e1e0eb;
+  --color-border-light: #d2d1df;
+
+  --shadow-sm: 0 2px 8px rgba(30, 25, 50, 0.06);
+  --shadow-md: 0 8px 24px rgba(30, 25, 50, 0.1);
+  --color-bg-sidebar: #ffffff;
+  --color-bg-hover: #ededf5;
+
+  --color-editor-bg: #ffffff;
+
+  --color-welcome-start: color-mix(in srgb,
+      var(--color-accent) 7%,
+      #ffffff);
+
+  --color-welcome-end: color-mix(in srgb,
+      var(--color-accent) 3%,
+      #f5f5fa);
+
+  --color-welcome-glow: rgba(var(--color-accent-rgb), 0.08);
+}
+
+/* =========================================
+   Accent: Blue
+========================================= */
+
+:root[data-accent="blue"] {
+  --color-accent: #3b82f6;
+  --color-accent-hover: #2563eb;
+  --color-accent-light: #60a5fa;
+  --color-accent-muted: rgba(59, 130, 246, 0.12);
+  --color-accent-rgb: 59, 130, 246;
+
+}
+
+/* =========================================
+   Accent: Green
+========================================= */
+
+:root[data-accent="green"] {
+  --color-accent: #16a34a;
+  --color-accent-hover: #15803d;
+  --color-accent-light: #4ade80;
+  --color-accent-muted: rgba(34, 197, 94, 0.12);
+  --color-accent-rgb: 22, 163, 74;
+
+}
+
+/* =========================================
+   Accent: Orange
+========================================= */
+
+:root[data-accent="orange"] {
+  --color-accent: #ea580c;
+  --color-accent-hover: #c2410c;
+  --color-accent-light: #fb923c;
+  --color-accent-muted: rgba(249, 115, 22, 0.12);
+  --color-accent-rgb: 234, 88, 12;
+
+}
+
+/* =========================================
+   Interface Density
+========================================= */
+
+:root[data-density="compact"] {
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+}
+
+:root[data-density="comfortable"] {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+
 
 /* =========================================
    Reset

@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -10,6 +11,7 @@ import {
   archiveRoom,
   restoreRoom,
   permanentlyDeleteRoom,
+  downloadRoomProject,
 } from "../controllers/roomController.js";
 
 const router = express.Router();
@@ -19,6 +21,9 @@ router.use(authMiddleware);
 router.post("/", createRoom);
 router.get("/", getUserRooms);
 router.post("/join", joinRoom);
+
+// Project export.
+router.get("/:roomId/download", downloadRoomProject);
 
 // Lifecycle routes.
 router.patch("/:roomId/archive", archiveRoom);

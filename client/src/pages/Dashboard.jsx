@@ -20,6 +20,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import roomService from "../services/roomService.js";
 import CreateRoomModal from "../components/CreateRoomModal.jsx";
 import JoinRoomModal from "../components/JoinRoomModal.jsx";
+import ConfirmationModal from "../components/ConfirmationModal.jsx";
 
 import "../styles/dashboard.css";
 import "../styles/room-management.css";
@@ -50,7 +51,7 @@ function Dashboard() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
   const [createdRoom, setCreatedRoom] = useState(null);
-
+  const [pendingRoomAction, setPendingRoomAction] = useState(null);
   const [roomActionId, setRoomActionId] = useState(null);
   const [roomActionError, setRoomActionError] = useState("");
 
@@ -133,28 +134,18 @@ function Dashboard() {
     }
   };
 
-  const handleRoomLifecycle = async (room, action) => {
-    const isOwner = room.role === "owner";
 
-    if (!isOwner || roomActionId) return;
+  const handleRoomLifecycle = (room, action) => {
+    if (room.role !== "owner" || roomActionId) return;
 
-    const actionLabels = {
-      archive:
-        "Archive this room? It will become read-only for everyone until you restore it.",
-      restore:
-        "Restore this room? Members will be able to edit it again.",
-      delete: `Permanently delete "${room.name}"? This removes the room and its saved files for everyone. This action cannot be undone.`,
-    };
+    setRoomActionError("");
+    setPendingRoomAction({ room, action });
+  };
 
-    if (!window.confirm(actionLabels[action])) return;
+  const confirmRoomLifecycle = async () => {
+    if (!pendingRoomAction || roomActionId) return;
 
-    if (action === "delete") {
-      const confirmation = window.prompt(
-        "Type DELETE to permanently remove this room."
-      );
-
-      if (confirmation !== "DELETE") return;
-    }
+    const { room, action } = pendingRoomAction;
 
     setRoomActionId(room._id);
     setRoomActionError("");
@@ -172,16 +163,21 @@ function Dashboard() {
         await roomService.permanentlyDeleteRoom(room._id);
       }
 
+      setPendingRoomAction(null);
       await loadRooms();
     } catch (error) {
       setRoomActionError(
-        error.response?.data?.message || "Unable to update this room."
+        error.response?.data?.message ||
+        "Unable to update this room."
       );
     } finally {
       setRoomActionId(null);
     }
   };
-
+  const closeRoomActionModal = () => {
+    if (roomActionId) return;
+    setPendingRoomAction(null);
+  };
   const activeRooms = rooms.filter(
     (room) => room.status !== "archived" && !room.archivedAt
   );
@@ -241,16 +237,27 @@ function Dashboard() {
         <div className="sidebar-section sidebar-bottom">
           <span className="sidebar-label">PREFERENCES</span>
 
-          <div className="sidebar-link sidebar-link-disabled">
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
             <Settings size={19} />
             <span>Settings</span>
-            <span className="sidebar-coming-soon">Soon</span>
-          </div>
+          </NavLink>
         </div>
-
         <div className="sidebar-profile">
-          <div className="profile-avatar">{initials}</div>
-
+          <div className="profile-avatar">
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={`${user.name || "User"}'s profile`}
+              />
+            ) : (
+              initials
+            )}
+          </div>
           <div className="profile-details">
             <strong>{user?.name || "Developer"}</strong>
             <span>{user?.email || "Your account"}</span>
@@ -502,6 +509,15 @@ function Dashboard() {
                               <Archive size={14} />
                               Archive
                             </button>
+                            <button
+                              type="button"
+                              className="danger-action"
+                              disabled={roomActionId === room._id}
+                              onClick={() => handleRoomLifecycle(room, "delete")}
+                            >
+                              <Trash2 size={14} />
+                              Delete permanently
+                            </button>
                           </div>
                         )}
                       </article>
@@ -633,6 +649,44 @@ function Dashboard() {
           error={actionError}
         />
       )}
+
+      {pendingRoomAction && (
+        <ConfirmationModal
+          open={true}
+          onClose={closeRoomActionModal}
+          onConfirm={confirmRoomLifecycle}
+          loading={Boolean(roomActionId)}
+          variant={pendingRoomAction.action}
+          title={
+            pendingRoomAction.action === "archive"
+              ? "Archive this room?"
+              : pendingRoomAction.action === "restore"
+                ? "Restore this room?"
+                : "Delete this room?"
+          }
+          description={
+            pendingRoomAction.action === "archive"
+              ? `Archiving "${pendingRoomAction.room.name}" will make it read-only for all members. You can restore it later.`
+              : pendingRoomAction.action === "restore"
+                ? `Restore "${pendingRoomAction.room.name}"? Members will be able to edit and collaborate again.`
+                : `This will permanently delete "${pendingRoomAction.room.name}" and its saved files and associated room data for everyone. This action cannot be undone.`
+          }
+          confirmLabel={
+            pendingRoomAction.action === "archive"
+              ? "Archive room"
+              : pendingRoomAction.action === "restore"
+                ? "Restore room"
+                : "Delete permanently"
+          }
+          confirmationText={
+            pendingRoomAction.action === "delete"
+              ? pendingRoomAction.room.name
+              : ""
+          }
+          confirmationPlaceholder="Enter room name"
+        />
+      )}
+
     </div>
   );
 }

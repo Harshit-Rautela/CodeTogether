@@ -95,6 +95,16 @@ const getRoomMessages = async (roomId, page = 1, limit = 50) => {
 
   return response.data;
 };
+const downloadRoomProject = async (roomId) => {
+  const response = await api.get(
+    `/rooms/${roomId}/download`,
+    {
+      responseType: "blob",
+    }
+  );
+
+  return response.data;
+};
 
 const sendRoomMessage = async (roomId, content) => {
   const response = await api.post(
@@ -120,6 +130,7 @@ const roomService = {
   getFileContributions,
   getRoomPresenceToken,
   getRoomMessages, sendRoomMessage
+  ,downloadRoomProject
 };
 
 export default roomService;

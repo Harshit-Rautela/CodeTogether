@@ -5,14 +5,21 @@ import { BrowserRouter } from "react-router-dom";
 
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { ThemeProvider } from "./context/ThemeContext.jsx";
+import { EditorSettingsProvider } from "./context/EditorSettingsContext.jsx";
+
 import "./index.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <ThemeProvider>
+        <EditorSettingsProvider>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </EditorSettingsProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
 );

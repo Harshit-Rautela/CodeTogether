@@ -1,11 +1,18 @@
+
 import mongoose from "mongoose";
 import { z } from "zod";
 
 import Room from "../models/Room.js";
 import RoomMember from "../models/RoomMember.js";
 
+const COMPILER_IDS = {
+  python: "python-3.14",
+  cpp: "g++-15",
+  java: "openjdk-25",
+};
+
 const executeCodeSchema = z.object({
-  language: z.literal("python"),
+  language: z.enum(["python", "cpp", "java"]),
   code: z.string().min(1).max(100 * 1024),
   input: z.string().max(100 * 1024).optional().default(""),
 });
@@ -33,7 +40,10 @@ export const executeCode = async (req, res) => {
       });
     }
 
-    const { code, input } = validation.data;
+    const { language, code, input } = validation.data;
+
+    // Select compiler based on language.
+    const compiler = COMPILER_IDS[language];
 
     // Verify room membership.
     const membership = await RoomMember.findOne({
@@ -69,7 +79,7 @@ export const executeCode = async (req, res) => {
       });
     }
 
-    // Execute Python through OnlineCompiler.
+    // Execute code through OnlineCompiler.
     const compilerResponse = await fetch(
       process.env.ONLINECOMPILER_API_URL ||
         "https://api.onlinecompiler.io/api/run-code-sync/",
@@ -80,7 +90,7 @@ export const executeCode = async (req, res) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          compiler: "python-3.14",
+          compiler,
           code,
           input,
           time_limit: 10,
@@ -129,7 +139,10 @@ export const executeCode = async (req, res) => {
       },
     });
   } catch (error) {
-    if (error.name === "TimeoutError" || error.name === "AbortError") {
+    if (
+      error.name === "TimeoutError" ||
+      error.name === "AbortError"
+    ) {
       return res.status(504).json({
         success: false,
         message: "The execution service took too long to respond.",

@@ -16,6 +16,8 @@ import { MonacoBinding } from "y-monaco";
 import useRoomChat from "../hooks/useRoomChat.js";
 import { runJavaScript, runTypeScript } from "../utils/javascriptRunner.js";
 import executionService from "../services/executionService.js";
+import ConfirmationModal from "../components/ConfirmationModal.jsx";
+import { useEditorSettings } from "../context/EditorSettingsContext.jsx";
 import {
   ArrowLeft,
   Play, Square,
@@ -27,6 +29,7 @@ import {
   Users,
   Terminal,
   PanelRight,
+  PanelLeft,
   Settings,
   Plus,
   Pencil,
@@ -44,6 +47,7 @@ import {
   Wifi,
   WifiOff,
   LoaderCircle,
+  Download
 } from "lucide-react";
 
 import roomService from "../services/roomService.js";
@@ -213,6 +217,16 @@ const getCollaborationUrl = () => {
   );
 };
 
+const LAYOUT_KEY = "codetogether.workspace.layout.v1";
+const readWorkspaceLayout = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch { return {}; }
+};
+const savedDimension = (value, fallback, min, max) =>
+  Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
 function Workspace() {
   const { roomId } = useParams();
   const navigate = useNavigate();
@@ -242,12 +256,44 @@ function Workspace() {
 
   const [lifecycleLoading, setLifecycleLoading] = useState(false);
   const [lifecycleError, setLifecycleError] = useState("");
-
+  // Project download
+  const [downloadLoading, setDownloadLoading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  const downloadInProgressRef = useRef(false);
   const [files, setFiles] = useState([]);
   const [activeFileId, setActiveFileId] = useState(null);
-
+  const [openFileIds, setOpenFileIds] = useState([]);
   const [copied, setCopied] = useState(false);
   const [activePanel, setActivePanel] = useState("terminal");
+  const [initialLayout] = useState(readWorkspaceLayout);
+  const [bottomPanelHeight, setBottomPanelHeight] = useState(() =>
+    savedDimension(initialLayout.bottomPanelHeight, 155, 80, 10000));
+  const [isResizingPanel, setIsResizingPanel] = useState(false);
+
+  const workspaceEditorRef = useRef(null);
+  const bottomPanelRef = useRef(null);
+  const panelResizeRef = useRef(null);
+  const [leftSidebarWidth, setLeftSidebarWidth] = useState(() => savedDimension(initialLayout.leftSidebarWidth, 230, 150, 500));
+  const [rightSidebarWidth, setRightSidebarWidth] = useState(() => savedDimension(initialLayout.rightSidebarWidth, 360, 240, 650));
+  const [resizingSidebar, setResizingSidebar] = useState(null);
+  const workspaceBodyRef = useRef(null);
+  const leftSidebarRef = useRef(null);
+  const rightSidebarRef = useRef(null);
+  const sidebarResizeRef = useRef(null);
+  const [leftSidebarVisible, setLeftSidebarVisible] = useState(() => initialLayout.leftSidebarVisible !== false);
+  const [rightSidebarVisible, setRightSidebarVisible] = useState(() => initialLayout.rightSidebarVisible !== false);
+
+  useEffect(() => {
+    if (resizingSidebar || isResizingPanel) return;
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify({
+        leftSidebarWidth, rightSidebarWidth, bottomPanelHeight,
+        leftSidebarVisible, rightSidebarVisible,
+      }));
+    } catch { /* Layout remains usable when storage is unavailable. */ }
+  }, [leftSidebarWidth, rightSidebarWidth, bottomPanelHeight,
+    leftSidebarVisible, rightSidebarVisible, resizingSidebar, isResizingPanel]);
+
   const [executionOutput, setExecutionOutput] = useState([]);
   const [executionStatus, setExecutionStatus] = useState("idle");
   const [executionInput, setExecutionInput] = useState("");
@@ -260,6 +306,9 @@ function Workspace() {
   const [fileModal, setFileModal] = useState(null);
   const [filenameInput, setFilenameInput] = useState("");
   const [fileError, setFileError] = useState("");
+  const [pendingFileDelete, setPendingFileDelete] = useState(null);
+  const [fileDeleteLoading, setFileDeleteLoading] = useState(false);
+  const [showRestoreModal, setShowRestoreModal] = useState(false);
 
   const [collaborationStatus, setCollaborationStatus] = useState(
     "disconnected"
@@ -269,11 +318,82 @@ function Workspace() {
 
   const filesRef = useRef([]);
   const mountedRef = useRef(false);
-
+  const { settings: editorSettings } = useEditorSettings();
   const editorRef = useRef(null);
   const editorApiRef = useRef(null);
 
   const collaborationRef = useRef(null);
+  const handleDownloadProject = async () => {
+    if (!roomId || !room || downloadInProgressRef.current) {
+      return;
+    }
+
+    downloadInProgressRef.current = true;
+    setDownloadLoading(true);
+    setDownloadError("");
+
+    let downloadUrl = null;
+    let downloadLink = null;
+
+    try {
+      const blob = await roomService.downloadRoomProject(roomId);
+
+      // Match the backend's filename sanitization.
+      const safeName = String(room.name || "project")
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+      const filename = `${safeName || "project"}.zip`;
+
+      // Create a temporary browser URL for the ZIP.
+      downloadUrl = URL.createObjectURL(blob);
+
+      // Trigger the browser download.
+      downloadLink = document.createElement("a");
+
+      downloadLink.href = downloadUrl;
+      downloadLink.download = filename;
+
+      document.body.appendChild(downloadLink);
+
+      downloadLink.click();
+    } catch (error) {
+      console.error("Project download failed:", error);
+
+      let message = "Unable to download the project. Please try again.";
+
+      const responseData = error.response?.data;
+
+      // Axios also returns error responses as blobs.
+      if (responseData instanceof Blob) {
+        try {
+          const errorData = JSON.parse(await responseData.text());
+
+          message = errorData.message || message;
+        } catch {
+          // Retain the default error message.
+        }
+      } else if (responseData?.message) {
+        message = responseData.message;
+      }
+
+      setDownloadError(message);
+    } finally {
+      downloadLink?.remove();
+
+      if (downloadUrl) {
+        const url = downloadUrl;
+
+        window.setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      downloadInProgressRef.current = false;
+      setDownloadLoading(false);
+    }
+  };
 
   const publishActivity = useCallback((status, fileId, fileName) => {
     const presence = roomPresenceRef.current;
@@ -451,7 +571,11 @@ function Workspace() {
 
         setRoom(loadedRoom);
         setFiles(loadedFiles);
-        setActiveFileId(loadedFiles[0]?.id ?? null);
+
+        const firstFileId = loadedFiles[0]?.id ?? null;
+
+        setActiveFileId(firstFileId);
+        setOpenFileIds(firstFileId ? [firstFileId] : []);
 
         setCollaborationStatus(
           roomIsArchived ? "read-only" : "disconnected"
@@ -480,7 +604,33 @@ function Workspace() {
   const activeFile = files.find(
     (file) => file.id === activeFileId
   );
+  const handleOpenFile = (fileId) => {
+    setOpenFileIds((current) =>
+      current.includes(fileId) ? current : [...current, fileId]
+    );
 
+    setActiveFileId(fileId);
+    setError("");
+  };
+
+  const handleCloseFileTab = (fileId) => {
+    const tabIndex = openFileIds.indexOf(fileId);
+
+    if (tabIndex === -1) return;
+
+    const remainingTabs = openFileIds.filter(
+      (id) => id !== fileId
+    );
+
+    setOpenFileIds(remainingTabs);
+
+    if (activeFileId === fileId) {
+      const nextActiveId =
+        remainingTabs[Math.min(tabIndex, remainingTabs.length - 1)] || null;
+
+      setActiveFileId(nextActiveId);
+    }
+  };
   const isArchived = Boolean(
     room &&
     (room.status === "archived" || room.archivedAt)
@@ -619,15 +769,15 @@ function Workspace() {
     }
   }, [isArchived, fileModal]);
 
-  // Restore an archived room.
-  const handleRestoreRoom = async () => {
+  // Open the shared confirmation modal before restoring the room.
+  const handleRestoreRoom = () => {
     if (!isOwner || !isArchived || lifecycleLoading) return;
+    setLifecycleError("");
+    setShowRestoreModal(true);
+  };
 
-    const confirmed = window.confirm(
-      "Restore this room? Editing and file management will be enabled again for members."
-    );
-
-    if (!confirmed) return;
+  const confirmRestoreRoom = async () => {
+    if (!isOwner || !isArchived || lifecycleLoading) return;
 
     setLifecycleLoading(true);
     setLifecycleError("");
@@ -643,8 +793,8 @@ function Workspace() {
 
       roomRef.current = restoredRoom;
       setRoom(restoredRoom);
-
       setCollaborationStatus("disconnected");
+      setShowRestoreModal(false);
     } catch (requestError) {
       setLifecycleError(
         requestError.response?.data?.message ||
@@ -684,7 +834,7 @@ function Workspace() {
   const handleRunCode = async () => {
     if (
       !activeFile ||
-      !["javascript", "typescript", "python"].includes(
+      !["javascript", "typescript", "python", "cpp", "java"].includes(
         activeFile.language
       )
     ) {
@@ -694,7 +844,7 @@ function Workspace() {
         {
           id: `${Date.now()}`,
           level: "error",
-          text: "The runner currently supports JavaScript, TypeScript, and Python.",
+          text: "The runner currently supports JavaScript, TypeScript,CPP , Java and Python.",
         },
       ]);
 
@@ -737,11 +887,13 @@ function Workspace() {
       setExecutionStatus("idle");
     };
 
-    if (activeFile.language === "python") {
+    if (["python", "cpp", "java"].includes(activeFile.language)) {
       try {
-        const response = await executionService.executePython(
+        const response = await executionService.executeCode(
           roomId,
-          code, executionInput
+          activeFile.language,
+          code,
+          executionInput
         );
 
         if (executionIdRef.current !== executionId) return;
@@ -795,7 +947,7 @@ function Workspace() {
           text:
             error.response?.data?.message ||
             error.message ||
-            "Python execution failed.",
+            `${activeFile.language} execution failed.`,
         });
       } finally {
         handleComplete();
@@ -841,6 +993,142 @@ function Workspace() {
   }, []);
 
   // Monaco editor mount.
+  // Bottom panel resizing.
+
+  const getSidebarWidth = (side) => {
+    const ref = side === "left" ? leftSidebarRef : rightSidebarRef;
+    return ref.current?.getBoundingClientRect().width ||
+      (side === "left" ? leftSidebarWidth : rightSidebarWidth);
+  };
+
+  const updateSidebarWidth = (side, width) => {
+    const total = workspaceBodyRef.current?.clientWidth || window.innerWidth;
+    const opposite = side === "left" ? rightSidebarRef : leftSidebarRef;
+    const oppositeWidth = opposite.current?.getBoundingClientRect().width || 0;
+    const minimum = side === "left" ? 150 : 240;
+    const maximum = Math.max(minimum, Math.min(
+      side === "left" ? 500 : 650,
+      total - oppositeWidth - 280 - (oppositeWidth ? 10 : 5)
+    ));
+    const next = Math.max(minimum, Math.min(maximum, width));
+    (side === "left" ? setLeftSidebarWidth : setRightSidebarWidth)(next);
+  };
+
+  const handleSidebarResizeStart = (event, side) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    event.currentTarget.focus();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    sidebarResizeRef.current = {
+      side, pointerId: event.pointerId,
+      startX: event.clientX, startWidth: getSidebarWidth(side),
+    };
+    setResizingSidebar(side);
+  };
+
+  const handleSidebarResizeMove = (event) => {
+    const drag = sidebarResizeRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const delta = event.clientX - drag.startX;
+    updateSidebarWidth(drag.side, drag.startWidth +
+      (drag.side === "left" ? delta : -delta));
+  };
+
+  const handleSidebarResizeEnd = (event) => {
+    if (sidebarResizeRef.current?.pointerId !== event.pointerId) return;
+    sidebarResizeRef.current = null;
+    setResizingSidebar(null);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const sidebarResizerProps = (side) => ({
+    className: `workspace-sidebar-resizer workspace-${side}-resizer ${resizingSidebar === side ? "is-active" : ""}`,
+    role: "separator",
+    "aria-label": side === "left" ? "Resize file explorer" : "Resize collaboration sidebar",
+    "aria-orientation": "vertical",
+    tabIndex: 0,
+    onPointerDown: (event) => handleSidebarResizeStart(event, side),
+    onPointerMove: handleSidebarResizeMove,
+    onPointerUp: handleSidebarResizeEnd,
+    onPointerCancel: handleSidebarResizeEnd,
+    onLostPointerCapture: handleSidebarResizeEnd,
+    onDoubleClick: () => updateSidebarWidth(side, side === "left" ? 230 : 360),
+    onKeyDown: (event) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const delta = event.key === "ArrowRight" ? 20 : -20;
+      updateSidebarWidth(side, getSidebarWidth(side) + (side === "left" ? delta : -delta));
+    },
+  });
+
+  const clampPanelHeight = (height) => {
+    const workspaceHeight =
+      workspaceEditorRef.current?.clientHeight || 500;
+
+    const minHeight = 80;
+    const maxHeight = Math.max(
+      minHeight,
+      workspaceHeight - 100
+    );
+
+    return Math.min(
+      maxHeight,
+      Math.max(minHeight, height)
+    );
+  };
+
+  const handlePanelResizeStart = (event) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+
+    event.preventDefault();
+
+    panelResizeRef.current = {
+      startY: event.clientY,
+      startHeight:
+        bottomPanelRef.current?.getBoundingClientRect().height ||
+        bottomPanelHeight,
+      pointerId: event.pointerId,
+    };
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    setIsResizingPanel(true);
+  };
+
+  const handlePanelResizeMove = (event) => {
+    const resize = panelResizeRef.current;
+
+    if (!resize || resize.pointerId !== event.pointerId) {
+      return;
+    }
+
+    const deltaY = resize.startY - event.clientY;
+
+    const nextHeight = resize.startHeight + deltaY;
+
+    setBottomPanelHeight(clampPanelHeight(nextHeight));
+  };
+
+  const handlePanelResizeEnd = (event) => {
+    if (panelResizeRef.current?.pointerId !== event.pointerId) {
+      return;
+    }
+
+    panelResizeRef.current = null;
+
+    setIsResizingPanel(false);
+
+    if (
+      event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.releasePointerCapture(
+        event.pointerId
+      );
+    }
+  };
+
   const handleEditorMount = (editor, monaco) => {
     editorRef.current = editor;
     editorApiRef.current = monaco;
@@ -862,7 +1150,185 @@ function Workspace() {
          */
       }
     );
+
+    // -----------------------------------------
+    // Remote collaborator hover name labels
+    // -----------------------------------------
+
+    const labelElement = document.createElement("div");
+
+    labelElement.className = "remote-cursor-name-label";
+    labelElement.style.display = "none";
+
+    let labelPosition = null;
+
+    const contentWidget = {
+      getId: () => "codetogether.remote-cursor-name",
+
+      getDomNode: () => labelElement,
+
+      getPosition: () => {
+        if (!labelPosition) return null;
+
+        return {
+          position: labelPosition,
+          preference: [
+            monaco.editor.ContentWidgetPositionPreference.ABOVE,
+            monaco.editor.ContentWidgetPositionPreference.BELOW,
+          ],
+        };
+      },
+    };
+
+    editor.addContentWidget(contentWidget);
+
+    const hideLabel = () => {
+      labelElement.style.display = "none";
+      labelPosition = null;
+      editor.layoutContentWidget(contentWidget);
+    };
+
+    const handleMouseMove = (event) => {
+      const position = event.target.position;
+      const collaboration = collaborationRef.current;
+
+      if (!position || !collaboration?.provider?.awareness) {
+        hideLabel();
+        return;
+      }
+
+      const awareness = collaboration.provider.awareness;
+      const model = editor.getModel();
+
+      if (!model) {
+        hideLabel();
+        return;
+      }
+
+      const mouseOffset = model.getOffsetAt(position);
+
+      const decorations = model.getAllDecorations() || [];
+      const remoteDecorations = decorations.filter((decoration) => {
+        const classNames = [
+          decoration.options.className,
+          decoration.options.afterContentClassName,
+          decoration.options.beforeContentClassName,
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        return classNames.includes("yRemoteSelection");
+      });
+
+      console.log("REMOTE HOVER DEBUG", {
+        mousePosition: position,
+        mouseOffset,
+
+        targetElement: event.target.element,
+
+        targetClassName: event.target.element?.className,
+
+        remoteDecorations: remoteDecorations.map((decoration) => ({
+          className: decoration.options.className,
+          afterContentClassName:
+            decoration.options.afterContentClassName,
+          beforeContentClassName:
+            decoration.options.beforeContentClassName,
+          range: decoration.range.toString(),
+          startOffset: model.getOffsetAt(
+            decoration.range.getStartPosition()
+          ),
+          endOffset: model.getOffsetAt(
+            decoration.range.getEndPosition()
+          ),
+        })),
+
+        awarenessStates: Array.from(
+          awareness.getStates().entries()
+        ),
+      });
+      let hoveredClientId = null;
+      let hoveredDecoration = null;
+
+      for (const decoration of decorations) {
+        const classNames = [
+          decoration.options.className,
+          decoration.options.afterContentClassName,
+          decoration.options.beforeContentClassName,
+        ].filter(Boolean).join(" ");
+
+        const clientMatch = classNames.match(
+          /yRemoteSelection(?:Head)?-(\d+)/
+        );
+        if (!clientMatch) continue;
+
+        const startOffset = model.getOffsetAt(
+          decoration.range.getStartPosition()
+        );
+
+        const endOffset = model.getOffsetAt(
+          decoration.range.getEndPosition()
+        );
+
+        // Detect hovering over the selected text or cursor.
+        if (
+          mouseOffset >= startOffset &&
+          mouseOffset <= endOffset
+        ) {
+          hoveredClientId = Number(clientMatch[1]);
+          hoveredDecoration = decoration;
+          break;
+        }
+      }
+
+      if (hoveredClientId === null || !hoveredDecoration) {
+        hideLabel();
+        return;
+      }
+
+      const participantState = awareness.getStates().get(
+        hoveredClientId
+      );
+
+      const participant = participantState?.user;
+
+      if (!participant) {
+        hideLabel();
+        return;
+      }
+
+      const participantName =
+        participant.name || participant.email || "Collaborator";
+
+      const participantColor = participant.color || "#A78BFA";
+
+      // Anchor the label above the remote cursor position.
+      const isHeadAfter = Boolean(
+        hoveredDecoration.options.afterContentClassName
+      );
+
+      labelPosition = isHeadAfter
+        ? hoveredDecoration.range.getEndPosition()
+        : hoveredDecoration.range.getStartPosition();
+
+      labelElement.textContent = participantName;
+      labelElement.style.backgroundColor = participantColor;
+      labelElement.style.display = "block";
+
+      editor.layoutContentWidget(contentWidget);
+    };
+
+    const mouseMoveDisposable = editor.onMouseMove(handleMouseMove);
+
+    const mouseLeaveDisposable = editor.onMouseLeave(hideLabel);
+
+    editor.onDidDispose(() => {
+      mouseMoveDisposable.dispose();
+      mouseLeaveDisposable.dispose();
+      editor.removeContentWidget(contentWidget);
+    });
   };
+
 
   /*
    * REAL-TIME COLLABORATION
@@ -895,6 +1361,8 @@ function Workspace() {
     let binding = null;
 
     let localActivityHandler = null;
+    let cursorStyleElement = null;
+    let cursorAwarenessHandler = null;
 
     const connectToCollaboration = async () => {
       setCollaborationStatus("connecting");
@@ -966,6 +1434,58 @@ function Workspace() {
           "user",
           currentParticipant
         );
+        // Create dynamic styles for remote participants.
+        cursorStyleElement = document.createElement("style");
+
+        cursorStyleElement.setAttribute(
+          "data-codetogether-cursor-styles",
+          activeFile.id
+        );
+
+        document.head.appendChild(cursorStyleElement);
+
+        cursorAwarenessHandler = () => {
+          if (cancelled) return;
+
+          const rules = [];
+
+          provider.awareness.getStates().forEach(
+            (state, clientId) => {
+              // Skip the local participant.
+              if (clientId === ydoc.clientID) return;
+
+              if (!state.user?.id) return;
+
+              const color = getParticipantColor(state.user.id);
+
+              rules.push(`
+        .monaco-editor .yRemoteSelection-${clientId} {
+          background-color: ${color}40;
+        }
+
+        .monaco-editor .yRemoteSelectionHead-${clientId} {
+          border-color: ${color};
+        }
+      `);
+            }
+          );
+
+          const nextStyles = rules.join("\n");
+
+          if (cursorStyleElement.textContent !== nextStyles) {
+            cursorStyleElement.textContent = nextStyles;
+          }
+        };
+
+        // Update styles when participants join, leave,
+        // or change their Awareness state.
+        provider.awareness.on(
+          "change",
+          cursorAwarenessHandler
+        );
+
+        // Generate styles for existing participants.
+        cursorAwarenessHandler();
 
 
         provider.on("status", ({ status }) => {
@@ -1026,6 +1546,22 @@ function Workspace() {
 
     return () => {
       cancelled = true;
+
+      // Remove the cursor styling listener.
+      if (provider && cursorAwarenessHandler) {
+        provider.awareness.off(
+          "change",
+          cursorAwarenessHandler
+        );
+
+        cursorAwarenessHandler = null;
+      }
+
+      // Remove dynamically generated CSS.
+      if (cursorStyleElement) {
+        cursorStyleElement.remove();
+        cursorStyleElement = null;
+      }
 
       if (provider) {
         provider.awareness.setLocalState(null);
@@ -1186,6 +1722,12 @@ function Workspace() {
           return [...current, newFile];
         });
 
+        setOpenFileIds((current) =>
+          current.includes(newFile.id)
+            ? current
+            : [...current, newFile.id]
+        );
+
         setActiveFileId(newFile.id);
       } else {
         const targetFile = files.find(
@@ -1225,23 +1767,30 @@ function Workspace() {
     }
   };
 
-  // Delete a file.
-  const handleDeleteFile = async (file) => {
-    if (isArchived) return;
+  // Open the shared confirmation modal before deleting a file.
+  const handleDeleteFile = (file) => {
+    if (isArchived || fileDeleteLoading) return;
 
     if (files.length === 1) {
-      setFileError(
-        "A workspace must contain at least one file."
-      );
-
+      setFileError("A workspace must contain at least one file.");
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${file.name}"?`
-    );
+    setFileError("");
+    setPendingFileDelete(file);
+  };
 
-    if (!confirmed) return;
+  const closeFileDeleteModal = () => {
+    if (fileDeleteLoading) return;
+    setPendingFileDelete(null);
+  };
+
+  const confirmDeleteFile = async () => {
+    if (!pendingFileDelete || isArchived || fileDeleteLoading) return;
+
+    const file = pendingFileDelete;
+    setFileDeleteLoading(true);
+    setFileError("");
 
     try {
       await roomService.deleteRoomFile(roomId, file.id);
@@ -1258,12 +1807,14 @@ function Workspace() {
         setActiveFileId(nextFile?.id || null);
       }
 
-      setFileError("");
+      setPendingFileDelete(null);
     } catch (requestError) {
       setFileError(
         requestError.response?.data?.message ||
         "Unable to delete this file."
       );
+    } finally {
+      setFileDeleteLoading(false);
     }
   };
   // Scroll to the latest message whenever the message list changes.
@@ -1441,6 +1992,18 @@ function Workspace() {
           </div>
 
           <div className="workspace-header-right">
+            <button type="button" className="workspace-sidebar-toggle workspace-toggle-left"
+              aria-label={leftSidebarVisible ? "Hide explorer" : "Show explorer"}
+              aria-pressed={leftSidebarVisible} title={leftSidebarVisible ? "Hide explorer" : "Show explorer"}
+              onClick={() => setLeftSidebarVisible(value => !value)}>
+              <PanelLeft size={18} />
+            </button>
+            <button type="button" className="workspace-sidebar-toggle workspace-toggle-right"
+              aria-label={rightSidebarVisible ? "Hide collaboration" : "Show collaboration"}
+              aria-pressed={rightSidebarVisible} title={rightSidebarVisible ? "Hide collaboration" : "Show collaboration"}
+              onClick={() => setRightSidebarVisible(value => !value)}>
+              <PanelRight size={18} />
+            </button>
             {!isArchived && (
               <button
                 className="workspace-invite-button"
@@ -1526,23 +2089,70 @@ function Workspace() {
           </div>
         )}
 
-        <div className="workspace-body">
-          <aside className="workspace-explorer">
+        <div
+          ref={workspaceBodyRef}
+          className={`workspace-body ${resizingSidebar ? "is-resizing-sidebar" : ""} ${leftSidebarVisible ? "" : "is-left-collapsed"} ${rightSidebarVisible ? "" : "is-right-collapsed"}`}
+          style={{
+            "--left-sidebar-width": `${leftSidebarWidth}px`,
+            "--right-sidebar-width": `${rightSidebarWidth}px`,
+          }}
+        >
+
+          <aside ref={leftSidebarRef} className="workspace-explorer">
             <div className="workspace-panel-heading">
               <span>EXPLORER</span>
 
-              {!isArchived && (
+              <div className="workspace-explorer-actions">
+                {!isArchived && (
+                  <button
+                    type="button"
+                    className="workspace-explorer-add"
+                    onClick={openCreateModal}
+                    title="Create new file"
+                    aria-label="Create new file"
+                  >
+                    <Plus size={17} />
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  className="workspace-explorer-add"
-                  onClick={openCreateModal}
-                  title="Create new file"
-                  aria-label="Create new file"
+                  className="workspace-download-button"
+                  onClick={handleDownloadProject}
+                  disabled={downloadLoading}
+                  aria-busy={downloadLoading}
+                  title={
+                    downloadLoading
+                      ? "Preparing download..."
+                      : "Download project as ZIP"
+                  }
+                  aria-label={
+                    downloadLoading
+                      ? "Preparing project download"
+                      : "Download project as ZIP"
+                  }
                 >
-                  <Plus size={17} />
+                  {downloadLoading ? (
+                    <LoaderCircle
+                      size={16}
+                      className="workspace-download-spinner"
+                    />
+                  ) : (
+                    <Download size={16} />
+                  )}
                 </button>
-              )}
+              </div>
             </div>
+
+            {downloadError && (
+              <div
+                className="workspace-file-feedback"
+                role="alert"
+              >
+                {downloadError}
+              </div>
+            )}
+
 
             <div className="workspace-project-name">
               <Folder size={15} />
@@ -1563,10 +2173,7 @@ function Workspace() {
                     <button
                       className="workspace-file"
                       type="button"
-                      onClick={() => {
-                        setActiveFileId(file.id);
-                        setError("");
-                      }}
+                      onClick={() => handleOpenFile(file.id)}
                       title={file.name}
                     >
                       <FileCode2 size={16} />
@@ -1576,27 +2183,29 @@ function Workspace() {
                       </span>
                     </button>
 
-                    {!isArchived && (
-                      <div className="workspace-file-actions">
-                        <button
-                          type="button"
-                          onClick={() => openRenameModal(file)}
-                          title={`Rename ${file.name}`}
-                          aria-label={`Rename ${file.name}`}
-                        >
-                          <Pencil size={13} />
-                        </button>
+                    {
+                      !isArchived && (
+                        <div className="workspace-file-actions">
+                          <button
+                            type="button"
+                            onClick={() => openRenameModal(file)}
+                            title={`Rename ${file.name}`}
+                            aria-label={`Rename ${file.name}`}
+                          >
+                            <Pencil size={13} />
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteFile(file)}
-                          title={`Delete ${file.name}`}
-                          aria-label={`Delete ${file.name}`}
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    )}
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteFile(file)}
+                            title={`Delete ${file.name}`}
+                            aria-label={`Delete ${file.name}`}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      )
+                    }
                   </div>
                 );
               })}
@@ -1618,21 +2227,55 @@ function Workspace() {
             </div>
           </aside>
 
-          <section className="workspace-editor">
-            <div className="workspace-editor-tabs">
-              {activeFile && (
-                <div className="workspace-editor-tab">
-                  <FileCode2 size={16} />
+          <div {...sidebarResizerProps("left")} />
 
-                  <span>{activeFile.name}</span>
-                </div>
-              )}
+          <section
+            ref={workspaceEditorRef}
+            className={`workspace-editor ${isResizingPanel ? "is-resizing-panel" : ""
+              }`}
+          >
+            <div className="workspace-editor-tabs">
+              <div className="workspace-open-tabs">
+                {openFileIds.map((fileId) => {
+                  const file = files.find((item) => item.id === fileId);
+
+                  if (!file) return null;
+
+                  const isActive = file.id === activeFileId;
+
+                  return (
+                    <div
+                      key={file.id}
+                      className={`workspace-editor-tab ${isActive ? "active" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className="workspace-editor-tab-select"
+                        onClick={() => handleOpenFile(file.id)}
+                        title={file.name}
+                      >
+                        <FileCode2 size={15} />
+                        <span>{file.name}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="workspace-editor-tab-close"
+                        onClick={() => handleCloseFileTab(file.id)}
+                        title={`Close ${file.name}`}
+                        aria-label={`Close ${file.name}`}
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
 
               <div className="workspace-editor-status">
                 <span>
                   {activeFile
-                    ? LANGUAGE_LABELS[activeFile.language] ||
-                    activeFile.language
+                    ? LANGUAGE_LABELS[activeFile.language] || activeFile.language
                     : ""}
                 </span>
 
@@ -1655,22 +2298,31 @@ function Workspace() {
                     readOnly: isArchived,
                     domReadOnly: isArchived,
                     automaticLayout: true,
-                    fontSize: 14,
-                    fontFamily:
-                      "Consolas, 'Courier New', monospace",
-                    minimap: { enabled: true },
+
+                    fontSize: editorSettings.fontSize,
+                    fontFamily: editorSettings.fontFamily,
+
+                    minimap: {
+                      enabled: editorSettings.minimap,
+                    },
+
                     padding: { top: 18, bottom: 18 },
                     scrollBeyondLastLine: false,
                     smoothScrolling: true,
                     cursorBlinking: "smooth",
                     cursorSmoothCaretAnimation: "on",
-                    wordWrap: "on",
-                    tabSize: 2,
+
+                    wordWrap: editorSettings.wordWrap,
+                    tabSize: editorSettings.tabSize,
+
                     formatOnPaste: true,
                     formatOnType: true,
                     suggestOnTriggerCharacters: true,
-                    lineNumbers: "on",
+
+                    lineNumbers: editorSettings.lineNumbers ? "on" : "off",
+
                     renderLineHighlight: "all",
+
                     bracketPairColorization: {
                       enabled: true,
                     },
@@ -1690,7 +2342,41 @@ function Workspace() {
               )}
             </div>
 
-            <div className="workspace-bottom-panel">
+            <div
+              className="workspace-panel-resizer"
+              role="separator"
+              aria-label="Resize terminal and output panel"
+              aria-orientation="horizontal"
+              tabIndex={0}
+              onPointerDown={handlePanelResizeStart}
+              onPointerMove={handlePanelResizeMove}
+              onPointerUp={handlePanelResizeEnd}
+              onPointerCancel={handlePanelResizeEnd}
+              onLostPointerCapture={handlePanelResizeEnd}
+              onDoubleClick={() =>
+                setBottomPanelHeight(clampPanelHeight(155))
+              }
+              onKeyDown={(event) => {
+                if (
+                  event.key === "ArrowUp" ||
+                  event.key === "ArrowDown"
+                ) {
+                  event.preventDefault();
+
+                  setBottomPanelHeight((current) =>
+                    clampPanelHeight(
+                      current + (event.key === "ArrowUp" ? 20 : -20)
+                    )
+                  );
+                }
+              }}
+            />
+
+            <div
+              ref={bottomPanelRef}
+              className="workspace-bottom-panel"
+              style={{ height: `${bottomPanelHeight}px` }}
+            >
               <div className="workspace-bottom-tabs">
                 <button
                   type="button"
@@ -1711,7 +2397,7 @@ function Workspace() {
 
                 {activePanel === "output" && (
                   <div className="workspace-output-actions">
-                    {["javascript", "typescript", "python"].includes(activeFile?.language) && (
+                    {["javascript", "typescript", "python", "cpp", "java"].includes(activeFile?.language) && (
                       <>
                         <button
                           type="button"
@@ -1759,7 +2445,7 @@ function Workspace() {
                   </div>
                 ) : (
                   <div className="workspace-output-panel">
-                    {activeFile?.language === "python" && (
+                    {["python", "cpp", "java"].includes(activeFile?.language) && (
                       <div className="workspace-stdin">
                         <div className="workspace-stdin-header">
                           <div>
@@ -1820,7 +2506,9 @@ function Workspace() {
           </section>
 
 
-          <aside className="workspace-participants">
+          <div {...sidebarResizerProps("right")} />
+
+          <aside ref={rightSidebarRef} className="workspace-participants">
             <div className="workspace-panel-heading">
               <span>COLLABORATION</span>
               <PanelRight size={16} />
@@ -2156,7 +2844,7 @@ function Workspace() {
             )}
           </aside>
 
-        </div>
+        </div >
 
         <footer className="workspace-statusbar">
           <div>
@@ -2184,111 +2872,141 @@ function Workspace() {
           </div>
         </footer>
 
-        {!isArchived && fileModal && (
-          <div
-            className="workspace-modal-overlay"
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) {
-                closeFileModal();
-              }
-            }}
-          >
-            <section
-              className="workspace-file-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="workspace-file-modal-title"
+        {
+          !isArchived && fileModal && (
+            <div
+              className="workspace-modal-overlay"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) {
+                  closeFileModal();
+                }
+              }}
             >
-              <div className="workspace-file-modal-header">
-                <div className="workspace-file-modal-title">
-                  <span>
-                    {fileModal.type === "create" ? (
-                      <FilePlus2 size={19} />
-                    ) : (
-                      <Pencil size={18} />
-                    )}
-                  </span>
+              <section
+                className="workspace-file-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="workspace-file-modal-title"
+              >
+                <div className="workspace-file-modal-header">
+                  <div className="workspace-file-modal-title">
+                    <span>
+                      {fileModal.type === "create" ? (
+                        <FilePlus2 size={19} />
+                      ) : (
+                        <Pencil size={18} />
+                      )}
+                    </span>
 
-                  <div>
-                    <h2 id="workspace-file-modal-title">
-                      {fileModal.type === "create"
-                        ? "Create new file"
-                        : "Rename file"}
-                    </h2>
+                    <div>
+                      <h2 id="workspace-file-modal-title">
+                        {fileModal.type === "create"
+                          ? "Create new file"
+                          : "Rename file"}
+                      </h2>
 
-                    <p>
-                      {fileModal.type === "create"
-                        ? "Add a new file to your workspace."
-                        : "Choose a new name and file extension."}
-                    </p>
+                      <p>
+                        {fileModal.type === "create"
+                          ? "Add a new file to your workspace."
+                          : "Choose a new name and file extension."}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <button
-                  type="button"
-                  className="workspace-modal-close"
-                  onClick={closeFileModal}
-                  aria-label="Close dialog"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <form onSubmit={handleFileSubmit}>
-                <label htmlFor="workspace-filename">
-                  File name
-                </label>
-
-                <input
-                  id="workspace-filename"
-                  type="text"
-                  value={filenameInput}
-                  onChange={(event) => {
-                    setFilenameInput(event.target.value);
-                    setFileError("");
-                  }}
-                  placeholder="e.g. app.js"
-                  autoFocus
-                  maxLength={60}
-                />
-
-                <p className="workspace-file-extension-hint">
-                  Supported: JS, JSX, TS, TSX, Python, Java, C++,
-                  HTML, CSS
-                </p>
-
-                {fileError && (
-                  <p
-                    className="workspace-modal-error"
-                    role="alert"
-                  >
-                    {fileError}
-                  </p>
-                )}
-
-                <div className="workspace-file-modal-actions">
                   <button
                     type="button"
-                    className="workspace-modal-cancel"
+                    className="workspace-modal-close"
                     onClick={closeFileModal}
+                    aria-label="Close dialog"
                   >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="workspace-modal-submit"
-                  >
-                    {fileModal.type === "create"
-                      ? "Create file"
-                      : "Save changes"}
+                    <X size={18} />
                   </button>
                 </div>
-              </form>
-            </section>
-          </div>
-        )}
-      </main>
+
+                <form onSubmit={handleFileSubmit}>
+                  <label htmlFor="workspace-filename">
+                    File name
+                  </label>
+
+                  <input
+                    id="workspace-filename"
+                    type="text"
+                    value={filenameInput}
+                    onChange={(event) => {
+                      setFilenameInput(event.target.value);
+                      setFileError("");
+                    }}
+                    placeholder="e.g. app.js"
+                    autoFocus
+                    maxLength={60}
+                  />
+
+                  <p className="workspace-file-extension-hint">
+                    Supported: JS, JSX, TS, TSX, Python, Java, C++,
+                    HTML, CSS
+                  </p>
+
+                  {fileError && (
+                    <p
+                      className="workspace-modal-error"
+                      role="alert"
+                    >
+                      {fileError}
+                    </p>
+                  )}
+
+                  <div className="workspace-file-modal-actions">
+                    <button
+                      type="button"
+                      className="workspace-modal-cancel"
+                      onClick={closeFileModal}
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="workspace-modal-submit"
+                    >
+                      {fileModal.type === "create"
+                        ? "Create file"
+                        : "Save changes"}
+                    </button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          )
+        }
+
+        <ConfirmationModal
+          open={Boolean(pendingFileDelete)}
+          onClose={closeFileDeleteModal}
+          onConfirm={confirmDeleteFile}
+          loading={fileDeleteLoading}
+          variant="delete"
+          title="Delete this file?"
+          description={
+            pendingFileDelete
+              ? `Are you sure you want to permanently delete "${pendingFileDelete.name}" from this room? This action cannot be undone.`
+              : ""
+          }
+          confirmLabel="Delete file"
+        />
+
+        <ConfirmationModal
+          open={showRestoreModal}
+          onClose={() => {
+            if (!lifecycleLoading) setShowRestoreModal(false);
+          }}
+          onConfirm={confirmRestoreRoom}
+          loading={lifecycleLoading}
+          variant="restore"
+          title="Restore this room?"
+          description="Restoring this room will enable editing and file management for all members again."
+          confirmLabel="Restore room"
+        />
+      </main >
     </>
   );
 }

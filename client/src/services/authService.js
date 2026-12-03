@@ -21,11 +21,42 @@ const getCurrentUser = async () => {
   return response.data;
 };
 
+const updateProfile = async (profileData) => {
+  const response = await api.patch("/auth/profile", profileData);
+  return response.data;
+};
+
+const updateAvatar = async (formData) => {
+  const response = await api.patch(
+    "/auth/profile/avatar",
+    formData,
+    {
+      headers: {
+        "Content-Type": undefined,
+      },
+    }
+  );
+
+  return response.data;
+};
+
+const changePassword = async (passwordData) => {
+  const response = await api.patch(
+    "/auth/password",
+    passwordData
+  );
+
+  return response.data;
+};
+
 const authService = {
   register,
   login,
   logout,
   getCurrentUser,
+  updateProfile,
+  updateAvatar,
+  changePassword
 };
 
 export default authService;

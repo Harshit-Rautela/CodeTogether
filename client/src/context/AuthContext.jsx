@@ -48,6 +48,21 @@ export function AuthProvider({ children }) {
       setUser(null);
     }
   };
+  const updateProfile = async (profileData) => {
+    const response = await authService.updateProfile(profileData);
+
+    setUser(response.user);
+
+    return response;
+  };
+
+  const updateAvatar = async (formData) => {
+    const response = await authService.updateAvatar(formData);
+
+    setUser(response.user);
+
+    return response;
+  };
 
   const value = {
     user,
@@ -56,6 +71,8 @@ export function AuthProvider({ children }) {
     register,
     login,
     logout,
+    updateProfile,
+    updateAvatar
   };
 
   return (

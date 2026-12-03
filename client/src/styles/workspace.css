@@ -69,7 +69,9 @@
   display: grid;
   place-items: center;
   color: white;
-  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  background: linear-gradient(135deg,
+      var(--color-accent),
+      var(--color-accent-hover));
   border-radius: 8px;
 }
 
@@ -118,11 +120,11 @@
 .workspace-invite-button {
   color: var(--color-accent-light);
   background: var(--color-accent-muted);
-  border: 1px solid rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.2);
 }
 
 .workspace-invite-button:hover {
-  background: rgba(139, 92, 246, 0.2);
+  background: rgba(var(--color-accent-rgb), 0.2);
 }
 
 .workspace-dashboard-button {
@@ -247,7 +249,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #1e1e1e;
+  background: var(--color-editor-bg);
 }
 
 .workspace-editor-tabs {
@@ -299,7 +301,8 @@
   display: grid;
   place-items: center;
   color: var(--color-text-secondary);
-  background: #1e1e1e;
+  background: var(--color-editor-bg);
+
   font-size: 0.85rem;
 }
 
@@ -577,7 +580,7 @@
     gap: 8px;
   }
 
-  .workspace-brand > span:last-child {
+  .workspace-brand>span:last-child {
     display: none;
   }
 
@@ -610,7 +613,7 @@
     font-size: 0.62rem;
   }
 
-  .workspace-statusbar > div {
+  .workspace-statusbar>div {
     gap: 7px;
   }
 }
@@ -1489,7 +1492,7 @@
 .chat-message.own-message .chat-message-content {
   color: var(--color-text-primary);
   background: var(--color-accent-muted);
-  border-color: rgba(139, 92, 246, 0.2);
+  border-color: rgba(var(--color-accent-rgb), 0.24);
 }
 
 /* Chat errors */
@@ -1827,7 +1830,7 @@
   gap: 12px;
 }
 
-.chat-state > svg {
+.chat-state>svg {
   width: 28px;
   height: 28px;
   opacity: 0.85;
@@ -1896,7 +1899,7 @@
   gap: 10px;
 }
 
-.chat-composer-footer > span {
+.chat-composer-footer>span {
   font-size: 0.67rem;
   line-height: 1.5;
 }
@@ -2202,7 +2205,7 @@
   margin-bottom: 9px;
 }
 
-.workspace-stdin-header > div {
+.workspace-stdin-header>div {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2254,4 +2257,562 @@
 
 .workspace-stdin textarea::placeholder {
   color: #66667a;
+}
+
+/* =========================================
+   Multiple Editor Tabs
+========================================= */
+
+.workspace-editor-tabs {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.workspace-open-tabs {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.workspace-open-tabs::-webkit-scrollbar {
+  height: 3px;
+}
+
+.workspace-open-tabs::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 5px;
+}
+
+.workspace-editor-tab {
+  min-width: 0;
+  max-width: 220px;
+  flex-shrink: 0;
+  padding: 0 8px 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
+  border-top: 2px solid transparent;
+  border-right: 1px solid var(--color-border);
+  font-size: 0.78rem;
+}
+
+.workspace-editor-tab.active {
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border-top-color: var(--color-accent);
+}
+
+.workspace-editor-tab-select {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  overflow: hidden;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-editor-tab-select span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-editor-tab-select svg {
+  flex-shrink: 0;
+  color: var(--color-accent-light);
+}
+
+.workspace-editor-tab-close {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.workspace-editor-tab:hover .workspace-editor-tab-close,
+.workspace-editor-tab.active .workspace-editor-tab-close,
+.workspace-editor-tab-close:focus-visible {
+  opacity: 1;
+}
+
+.workspace-editor-tab-close:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+}
+
+@media (max-width: 650px) {
+  .workspace-editor-tab-close {
+    opacity: 1;
+  }
+
+  .workspace-editor-tab {
+    max-width: 160px;
+  }
+}
+
+/* =========================================
+   Yjs Remote Cursor and Selection Styling
+========================================= */
+
+/* Other participants' selected text */
+.yRemoteSelection {
+  background-color: rgba(167, 139, 250, 0.25);
+}
+
+/* Other participants' cursor */
+.yRemoteSelectionHead {
+  position: absolute;
+  height: 100%;
+  box-sizing: border-box;
+  border-left: 2px solid #a78bfa;
+  border-top: 2px solid #a78bfa;
+  border-bottom: 2px solid #a78bfa;
+}
+
+/* =========================================
+   Collaborative Cursor Name Label
+========================================= */
+
+.remote-cursor-name-label {
+  position: relative;
+  z-index: 1000;
+  width: max-content;
+  max-width: 180px;
+  padding: 5px 9px;
+  color: #ffffff;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  transform: translateY(-3px);
+}
+
+/* =========================================
+   Collaborative Cursor Name Label
+========================================= */
+
+.remote-cursor-name-label {
+  position: relative;
+  z-index: 1000;
+  width: max-content;
+  max-width: 180px;
+  padding: 5px 9px;
+  color: #ffffff;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* =========================================
+   Resizable Terminal / Output Panel
+========================================= */
+
+.workspace-bottom-panel {
+  flex-shrink: 0;
+  min-height: 0;
+  max-height: calc(100% - 100px);
+  box-sizing: border-box;
+}
+
+.workspace-panel-resizer {
+  position: relative;
+  height: 5px;
+  min-height: 5px;
+  flex-shrink: 0;
+  cursor: ns-resize;
+  touch-action: none;
+  background: var(--color-border);
+  transition: background 0.15s ease;
+  z-index: 5;
+}
+
+.workspace-panel-resizer:hover,
+.workspace-panel-resizer:focus-visible,
+.workspace-editor.is-resizing-panel
+  .workspace-panel-resizer {
+  background: var(--color-accent);
+}
+
+.workspace-editor.is-resizing-panel {
+  cursor: ns-resize;
+  user-select: none;
+}
+
+.workspace-editor.is-resizing-panel
+  .workspace-monaco-container,
+.workspace-editor.is-resizing-panel
+  .workspace-bottom-panel {
+  pointer-events: none;
+}
+
+.workspace-bottom-content {
+  min-height: 0;
+}
+
+.workspace-monaco-container {
+  min-height: 0;
+  flex: 1;
+}
+
+/* =========================================
+   Resizable Workspace Sidebars
+========================================= */
+
+.workspace-body {
+  --sidebar-resizer-width: 5px;
+
+  min-width: 0;
+
+  grid-template-columns:
+    minmax(0, min(
+      var(--left-sidebar-width, 230px),
+      calc(100% - 530px)
+    ))
+    var(--sidebar-resizer-width)
+    minmax(280px, 1fr)
+    var(--sidebar-resizer-width)
+    minmax(0, min(
+      var(--right-sidebar-width, 360px),
+      calc(100% - 440px)
+    ));
+}
+
+/* Prevent sidebar content from overflowing */
+
+.workspace-explorer,
+.workspace-participants {
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+}
+
+/* Shared sidebar resize handles */
+
+.workspace-sidebar-resizer {
+  position: relative;
+
+  width: var(--sidebar-resizer-width);
+  min-width: var(--sidebar-resizer-width);
+  min-height: 0;
+
+  align-self: stretch;
+
+  background: var(--color-border);
+
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+
+  z-index: 5;
+
+  transition: background 0.15s ease;
+}
+
+/* Highlight resize handles */
+
+.workspace-sidebar-resizer:hover,
+.workspace-sidebar-resizer:focus-visible,
+.workspace-sidebar-resizer.is-active {
+  background: var(--color-accent);
+}
+
+.workspace-sidebar-resizer:focus-visible {
+  outline: 1px solid var(--color-accent-light);
+  outline-offset: -1px;
+}
+
+/* Disable accidental selection while dragging */
+
+.workspace-body.is-resizing-sidebar,
+.workspace-body.is-resizing-sidebar * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+
+/* Prevent accidental interactions during resize */
+
+.workspace-body.is-resizing-sidebar
+  .workspace-explorer,
+.workspace-body.is-resizing-sidebar
+  .workspace-editor,
+.workspace-body.is-resizing-sidebar
+  .workspace-participants {
+  pointer-events: none;
+}
+
+/* Remove duplicate sidebar borders */
+
+.workspace-explorer {
+  border-right: 0;
+}
+
+.workspace-participants {
+  border-left: 0;
+}
+
+/* Keep editor content within its grid column */
+
+.workspace-editor,
+.workspace-monaco-container {
+  min-width: 0;
+}
+
+/* =========================================
+   Responsive Sidebar Resizing
+========================================= */
+
+@media (min-width: 951px) {
+  .workspace-body {
+    grid-template-columns:
+      minmax(0, min(
+        var(--left-sidebar-width, 230px),
+        calc(
+          100% -
+          min(var(--right-sidebar-width, 360px), 45%) -
+          290px
+        )
+      ))
+      var(--sidebar-resizer-width)
+      minmax(280px, 1fr)
+      var(--sidebar-resizer-width)
+      minmax(0, min(
+        var(--right-sidebar-width, 360px),
+        45%
+      ));
+  }
+}
+
+/* Hide the right sidebar and its resize handle */
+
+@media (max-width: 950px) {
+  .workspace-body {
+    grid-template-columns:
+      minmax(0, min(
+        var(--left-sidebar-width, 230px),
+        calc(100% - 285px)
+      ))
+      var(--sidebar-resizer-width)
+      minmax(0, 1fr);
+  }
+
+  .workspace-right-resizer,
+  .workspace-participants {
+    display: none;
+  }
+}
+
+/* Hide both sidebars on smaller screens */
+
+@media (max-width: 650px) {
+  .workspace-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-left-resizer,
+  .workspace-right-resizer,
+  .workspace-explorer,
+  .workspace-participants {
+    display: none;
+  }
+}
+
+/* =========================================
+   Collapsible Workspace Sidebars
+========================================= */
+
+.workspace-sidebar-toggle {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--color-text-muted);
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  cursor: pointer;
+
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.workspace-sidebar-toggle:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border);
+}
+
+.workspace-sidebar-toggle[aria-pressed="true"] {
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+}
+
+.workspace-sidebar-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Hide collapsed explorer */
+
+.workspace-body.is-left-collapsed
+  .workspace-explorer,
+.workspace-body.is-left-collapsed
+  .workspace-left-resizer {
+  display: none;
+}
+
+/* Hide collapsed collaboration sidebar */
+
+.workspace-body.is-right-collapsed
+  .workspace-participants,
+.workspace-body.is-right-collapsed
+  .workspace-right-resizer {
+  display: none;
+}
+
+/* =========================================
+   Desktop Grid Layout
+========================================= */
+
+@media (min-width: 951px) {
+
+  /* Only explorer collapsed */
+
+  .workspace-body.is-left-collapsed {
+    grid-template-columns:
+      minmax(280px, 1fr)
+      var(--sidebar-resizer-width, 5px)
+      minmax(0, min(
+        var(--right-sidebar-width, 360px),
+        calc(100% - 285px)
+      ));
+  }
+
+  /* Only collaboration sidebar collapsed */
+
+  .workspace-body.is-right-collapsed {
+    grid-template-columns:
+      minmax(0, min(
+        var(--left-sidebar-width, 230px),
+        calc(100% - 285px)
+      ))
+      var(--sidebar-resizer-width, 5px)
+      minmax(280px, 1fr);
+  }
+
+  /* Both sidebars collapsed */
+
+  .workspace-body.is-left-collapsed.is-right-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =========================================
+   Responsive Layout
+========================================= */
+
+@media (max-width: 950px) {
+  .workspace-toggle-right {
+    display: none;
+  }
+
+  .workspace-body.is-left-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .workspace-toggle-left,
+  .workspace-toggle-right {
+    display: none;
+  }
+
+  .workspace-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =========================================
+   Project Download
+========================================= */
+
+.workspace-explorer-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.workspace-download-button {
+  width: 27px;
+  height: 27px;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--color-text-secondary);
+  background: transparent;
+
+  border: 0;
+  border-radius: 6px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.workspace-download-button:hover:not(:disabled) {
+  color: var(--color-accent-light);
+  background: var(--color-accent-muted);
+}
+
+.workspace-download-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.workspace-download-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.workspace-download-spinner {
+  animation: workspace-download-spin 1s linear infinite;
+}
+
+@keyframes workspace-download-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

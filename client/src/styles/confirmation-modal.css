@@ -1,0 +1,227 @@
+
+.confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 5, 12, 0.72);
+  backdrop-filter: blur(7px);
+  animation: confirmation-fade-in 0.18s ease;
+}
+
+.confirmation-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 28px;
+  border: 1px solid rgba(148, 135, 190, 0.2);
+  border-radius: 16px;
+  background: #17151f;
+  color: #f4f1fa;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+  animation: confirmation-slide-in 0.2s ease;
+}
+
+.confirmation-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #9690a5;
+  cursor: pointer;
+}
+
+.confirmation-close:hover:not(:disabled) {
+  background: #292535;
+  color: #fff;
+}
+
+.confirmation-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: rgba(155, 125, 245, 0.13);
+  color: #b69afc;
+}
+
+.confirmation-modal.archive .confirmation-icon {
+  background: rgba(232, 177, 85, 0.12);
+  color: #e8b155;
+}
+
+.confirmation-modal.restore .confirmation-icon {
+  background: rgba(77, 190, 135, 0.12);
+  color: #65d49e;
+}
+
+.confirmation-modal.delete .confirmation-icon {
+  background: rgba(239, 83, 83, 0.13);
+  color: #f47777;
+}
+
+.confirmation-content h2 {
+  margin: 0 35px 9px 0;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+
+.confirmation-content p {
+  margin: 0;
+  color: #aaa4b8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.confirmation-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.confirmation-input-group label {
+  color: #c9c3d3;
+  font-size: 13px;
+}
+
+.confirmation-input-group label strong {
+  color: #f4f1fa;
+}
+
+.confirmation-input-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #393345;
+  border-radius: 9px;
+  outline: none;
+  background: #100f17;
+  color: #f4f1fa;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.confirmation-input-group input:focus {
+  border-color: #9b7df5;
+  box-shadow: 0 0 0 3px rgba(155, 125, 245, 0.12);
+}
+
+.confirmation-input-group input::placeholder {
+  color: #716b7e;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.confirmation-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.confirmation-cancel {
+  border: 1px solid #393345;
+  background: #211e2a;
+  color: #d4cedf;
+}
+
+.confirmation-cancel:hover:not(:disabled) {
+  background: #302b3c;
+}
+
+.confirmation-submit {
+  border: 1px solid #8565df;
+  background: #7655cf;
+  color: #fff;
+}
+
+.confirmation-submit:hover:not(:disabled) {
+  background: #8869e0;
+}
+
+.confirmation-modal.delete .confirmation-submit {
+  border-color: #c74747;
+  background: #b93636;
+}
+
+.confirmation-modal.delete .confirmation-submit:hover:not(:disabled) {
+  background: #cf4545;
+}
+
+.confirmation-actions button:disabled,
+.confirmation-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.confirmation-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: confirmation-spin 0.7s linear infinite;
+}
+
+@keyframes confirmation-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes confirmation-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes confirmation-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 480px) {
+  .confirmation-modal {
+    padding: 23px;
+  }
+
+  .confirmation-actions button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-overlay,
+  .confirmation-modal,
+  .confirmation-spinner {
+    animation: none;
+  }
+}

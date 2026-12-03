@@ -6,6 +6,11 @@ import Room from "../models/Room.js";
 import RoomMember from "../models/RoomMember.js";
 import RoomFile from "../models/RoomFile.js";
 import RoomDocument from "../models/RoomDocument.js";
+import {
+  getProjectFiles,
+  getProjectZipName,
+  streamProjectZip,
+} from "../services/projectExportService.js";
 
 import { closeRoomConnections } from "../services/roomConnectionService.js";
 
@@ -421,5 +426,83 @@ export const permanentlyDeleteRoom = async (req, res) => {
     });
   } finally {
     await session.endSession();
+  }
+};
+
+// Download all files belonging to a room.
+export const downloadRoomProject = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+
+    if (!validateRoomId(roomId, res)) return;
+
+    // Verify that the authenticated user belongs to the room.
+    const membership = await RoomMember.findOne({
+      roomId,
+      userId: req.user._id,
+    })
+      .select("_id")
+      .lean();
+
+    if (!membership) {
+      return res.status(403).json({
+        success: false,
+        message: "You do not have access to this room.",
+      });
+    }
+
+    const room = await Room.findById(roomId)
+      .select("name status")
+      .lean();
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room not found.",
+      });
+    }
+
+    // Retrieve files before sending response headers.
+    const files = await getProjectFiles(roomId);
+
+    const zipName = getProjectZipName(room.name);
+
+    res.status(200);
+
+    res.setHeader(
+      "Content-Type",
+      "application/zip"
+    );
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${zipName}"`
+    );
+
+    res.setHeader(
+      "Cache-Control",
+      "private, no-store"
+    );
+
+    await streamProjectZip(files, res);
+  } catch (error) {
+    console.error("Project download failed:", error);
+
+    // Once streaming starts, we cannot send a JSON response.
+    if (res.headersSent || res.destroyed) {
+      if (!res.destroyed) {
+        res.destroy();
+      }
+
+      return;
+    }
+
+    res.removeHeader("Content-Disposition");
+    res.removeHeader("Content-Type");
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to download the project.",
+    });
   }
 };
